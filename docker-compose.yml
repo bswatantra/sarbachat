@@ -1,0 +1,39 @@
+services:
+    app:
+        build:
+            context: .
+            dockerfile: Dockerfile
+        image: sarbachat-app
+        container_name: sarbachat_app
+        restart: unless-stopped
+        volumes:
+            - .:/var/www
+            - /var/www/vendor
+        networks:
+            - sarbachat_app-network
+        ports:
+            - "8000:8000"
+        depends_on:
+            - pgsql
+
+    pgsql:
+        image: postgres:18
+        container_name: sarbachat_db
+        restart: unless-stopped
+        environment:
+            - POSTGRES_DB=sarbachat
+            - POSTGRES_USER=sarbachat
+            - POSTGRES_PASSWORD=secret
+        ports:
+            - "5432:5432"
+        volumes:
+            - pgdata:/var/lib/postgresql/data
+        networks:
+            - sarbachat_app-network
+
+networks:
+    sarbachat_app-network:
+        driver: bridge
+
+volumes:
+    pgdata:
